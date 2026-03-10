@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register — StudyShare</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="../index.html" class="nav-logo">Study<span>Share</span></a>
+      <div class="nav-links" id="navLinks">
+        <a href="../index.html" class="nav-link">Home</a>
+        <a href="browse.html" class="nav-link">Browse</a>
+      </div>
+      <div class="nav-auth" id="navAuth">
+        <a href="login.html" class="btn btn-ghost">Log In</a>
+        <a href="register.html" class="btn btn-primary">Sign Up</a>
+      </div>
+      <div class="nav-user hidden" id="navUser">
+        <span class="nav-username" id="navUserName"></span>
+        <a href="dashboard.html" class="btn btn-ghost">Dashboard</a>
+        <button class="btn btn-outline" id="logoutBtn">Logout</button>
+      </div>
+      <button class="nav-toggle" id="navToggle">&#9776;</button>
+    </div>
+  </nav>
+
+  <main class="auth-page">
+    <div class="auth-card">
+      <h1 class="auth-title">Create Account 🎓</h1>
+      <p class="auth-sub">Join thousands of students sharing resources.</p>
+
+      <div id="alertBox"></div>
+
+      <div class="form-group">
+        <label class="form-label" for="name">Full Name</label>
+        <input type="text" id="name" class="form-control" placeholder="Your full name" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input type="email" id="email" class="form-control" placeholder="you@university.edu" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="university">University (optional)</label>
+        <input type="text" id="university" class="form-control" placeholder="e.g. University of Mumbai" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="course">Course / Branch (optional)</label>
+        <input type="text" id="course" class="form-control" placeholder="e.g. Computer Science" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input type="password" id="password" class="form-control" placeholder="Min. 6 characters" />
+      </div>
+
+      <button class="btn btn-primary" style="width:100%; justify-content:center; padding:14px;" id="registerBtn">
+        Create Account
+      </button>
+
+      <p class="auth-footer-link">
+        Already have an account? <a href="login.html">Log in</a>
+      </p>
+    </div>
+  </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script>
+    if (auth.isLoggedIn()) window.location.href = '/pages/dashboard.html';
+
+    document.getElementById('registerBtn').addEventListener('click', async () => {
+      const name       = document.getElementById('name').value.trim();
+      const email      = document.getElementById('email').value.trim();
+      const university = document.getElementById('university').value.trim();
+      const course     = document.getElementById('course').value.trim();
+      const password   = document.getElementById('password').value;
+      const alertBox   = document.getElementById('alertBox');
+      const btn        = document.getElementById('registerBtn');
+
+      alertBox.innerHTML = '';
+
+      if (!name || !email || !password) {
+        alertBox.innerHTML = '<div class="alert alert-error">Name, email, and password are required.</div>';
+        return;
+      }
+      if (password.length < 6) {
+        alertBox.innerHTML = '<div class="alert alert-error">Password must be at least 6 characters.</div>';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Creating account…';
+
+      try {
+        const data = await api.register({ name, email, password, university, course });
+        auth.setSession(data.token, data.user);
+        window.location.href = '/pages/dashboard.html';
+      } catch (e) {
+        alertBox.innerHTML = `<div class="alert alert-error">${e.message}</div>`;
+        btn.disabled = false;
+        btn.textContent = 'Create Account';
+      }
+    });
+  </script>
+</body>
+</html>

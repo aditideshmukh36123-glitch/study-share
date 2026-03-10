@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Resource — StudyShare</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="../index.html" class="nav-logo">Study<span>Share</span></a>
+      <div class="nav-links" id="navLinks">
+        <a href="../index.html" class="nav-link">Home</a>
+        <a href="browse.html" class="nav-link">Browse</a>
+        <a href="upload.html" class="nav-link active">Upload</a>
+      </div>
+      <div class="nav-auth" id="navAuth">
+        <a href="login.html" class="btn btn-ghost">Log In</a>
+        <a href="register.html" class="btn btn-primary">Sign Up</a>
+      </div>
+      <div class="nav-user hidden" id="navUser">
+        <span class="nav-username" id="navUserName"></span>
+        <a href="dashboard.html" class="btn btn-ghost">Dashboard</a>
+        <button class="btn btn-outline" id="logoutBtn">Logout</button>
+      </div>
+      <button class="nav-toggle" id="navToggle">&#9776;</button>
+    </div>
+  </nav>
+
+  <main class="upload-page">
+    <h1>Upload a Resource</h1>
+    <p class="page-sub">Share your notes, past papers, or textbooks with fellow students.</p>
+
+    <div class="upload-card" id="uploadCard">
+      <div id="alertBox"></div>
+
+      <!-- Dropzone -->
+      <div class="dropzone" id="dropzone">
+        <div class="dropzone-icon">📤</div>
+        <p><strong>Click to browse</strong> or drag & drop your file here</p>
+        <p style="margin-top:8px; font-size:0.82rem;">PDF, Word, PowerPoint, Excel, Images, TXT — max 10MB</p>
+        <input type="file" id="fileInput" style="display:none"
+          accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png,.txt" />
+      </div>
+
+      <!-- File preview (hidden until file selected) -->
+      <div class="file-preview hidden" id="filePreview">
+        <span style="font-size:1.5rem;">📄</span>
+        <span class="file-preview-name" id="fileName"></span>
+        <span class="file-preview-size" id="fileSize"></span>
+        <button class="file-remove" id="removeFile" title="Remove file">✕</button>
+      </div>
+
+      <!-- Form fields -->
+      <div class="form-group">
+        <label class="form-label" for="title">Title *</label>
+        <input type="text" id="title" class="form-control" placeholder="e.g. Data Structures Complete Notes" maxlength="100" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="description">Description</label>
+        <textarea id="description" class="form-control" placeholder="Brief description of this resource (optional)" maxlength="500"></textarea>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+        <div class="form-group">
+          <label class="form-label" for="subject">Subject *</label>
+          <input type="text" id="subject" class="form-control" placeholder="e.g. Computer Science" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="category">Category *</label>
+          <select id="category" class="form-control">
+            <option value="">Select category</option>
+            <option value="Notes">Notes</option>
+            <option value="Past Papers">Past Papers</option>
+            <option value="Textbooks">Textbooks</option>
+            <option value="Assignments">Assignments</option>
+            <option value="Presentations">Presentations</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="semester">Semester</label>
+        <select id="semester" class="form-control">
+          <option value="Other">Select semester</option>
+          <option value="1st">1st Semester</option>
+          <option value="2nd">2nd Semester</option>
+          <option value="3rd">3rd Semester</option>
+          <option value="4th">4th Semester</option>
+          <option value="5th">5th Semester</option>
+          <option value="6th">6th Semester</option>
+          <option value="7th">7th Semester</option>
+          <option value="8th">8th Semester</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="tagInput">Tags (press Enter or comma to add)</label>
+        <input type="text" id="tagInput" class="form-control" placeholder="e.g. algorithms, sorting, trees" />
+        <div class="tags-container" id="tagsContainer"></div>
+      </div>
+
+      <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center;" id="uploadBtn">
+        Upload Resource
+      </button>
+    </div>
+
+    <!-- Success state (hidden) -->
+    <div class="upload-card hidden" id="successCard" style="text-align:center; padding:60px 40px;">
+      <div style="font-size:3rem; margin-bottom:16px;">🎉</div>
+      <h2>Resource Uploaded!</h2>
+      <p style="color:var(--text-muted); margin:12px 0 32px;">Your resource is now available for students to browse and download.</p>
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <a href="browse.html" class="btn btn-primary">Browse Resources</a>
+        <button class="btn btn-outline" id="uploadAnotherBtn">Upload Another</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script>
+    // Require auth
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!auth.requireAuth('/pages/login.html')) return;
+    });
+
+    let selectedFile = null;
+    const tags = [];
+
+    // Dropzone click
+    document.getElementById('dropzone').addEventListener('click', () => {
+      document.getElementById('fileInput').click();
+    });
+
+    // Drag & drop
+    const dropzone = document.getElementById('dropzone');
+    dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('active'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('active'));
+    dropzone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropzone.classList.remove('active');
+      const file = e.dataTransfer.files[0];
+      if (file) setFile(file);
+    });
+
+    // File input change
+    document.getElementById('fileInput').addEventListener('change', e => {
+      if (e.target.files[0]) setFile(e.target.files[0]);
+    });
+
+    function setFile(file) {
+      selectedFile = file;
+      document.getElementById('dropzone').classList.add('hidden');
+      document.getElementById('filePreview').classList.remove('hidden');
+      document.getElementById('fileName').textContent = file.name;
+      document.getElementById('fileSize').textContent = formatFileSize(file.size);
+      // Auto-fill title from filename
+      if (!document.getElementById('title').value) {
+        document.getElementById('title').value = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ');
+      }
+    }
+
+    document.getElementById('removeFile').addEventListener('click', () => {
+      selectedFile = null;
+      document.getElementById('fileInput').value = '';
+      document.getElementById('filePreview').classList.add('hidden');
+      document.getElementById('dropzone').classList.remove('hidden');
+    });
+
+    // Tags
+    document.getElementById('tagInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ',') {
+        e.preventDefault();
+        const val = e.target.value.trim().replace(',','');
+        if (val && !tags.includes(val) && tags.length < 8) {
+          tags.push(val);
+          renderTags();
+        }
+        e.target.value = '';
+      }
+    });
+
+    function renderTags() {
+      const container = document.getElementById('tagsContainer');
+      container.innerHTML = tags.map((t, i) => `
+        <span class="tag-chip">${t}<button onclick="removeTag(${i})">✕</button></span>
+      `).join('');
+    }
+    window.removeTag = function(i) {
+      tags.splice(i, 1);
+      renderTags();
+    };
+
+    // Upload
+    document.getElementById('uploadBtn').addEventListener('click', async () => {
+      const alertBox = document.getElementById('alertBox');
+      const btn = document.getElementById('uploadBtn');
+      alertBox.innerHTML = '';
+
+      if (!selectedFile) {
+        alertBox.innerHTML = '<div class="alert alert-error">Please select a file to upload.</div>';
+        return;
+      }
+
+      const title    = document.getElementById('title').value.trim();
+      const subject  = document.getElementById('subject').value.trim();
+      const category = document.getElementById('category').value;
+
+      if (!title || !subject || !category) {
+        alertBox.innerHTML = '<div class="alert alert-error">Title, subject, and category are required.</div>';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Uploading…';
+
+      const formData = new FormData();
+      formData.append('file', selectedFile);
+      formData.append('title', title);
+      formData.append('description', document.getElementById('description').value.trim());
+      formData.append('subject', subject);
+      formData.append('category', category);
+      formData.append('semester', document.getElementById('semester').value);
+      formData.append('tags', tags.join(','));
+
+      try {
+        await api.uploadResource(formData);
+        document.getElementById('uploadCard').classList.add('hidden');
+        document.getElementById('successCard').classList.remove('hidden');
+      } catch(e) {
+        alertBox.innerHTML = `<div class="alert alert-error">${e.message}</div>`;
+        btn.disabled = false;
+        btn.textContent = 'Upload Resource';
+      }
+    });
+
+    document.getElementById('uploadAnotherBtn').addEventListener('click', () => {
+      document.getElementById('successCard').classList.add('hidden');
+      document.getElementById('uploadCard').classList.remove('hidden');
+      selectedFile = null;
+      tags.length = 0;
+      document.getElementById('filePreview').classList.add('hidden');
+      document.getElementById('dropzone').classList.remove('hidden');
+      document.getElementById('title').value = '';
+      document.getElementById('description').value = '';
+      document.getElementById('subject').value = '';
+      document.getElementById('category').value = '';
+      document.getElementById('semester').value = 'Other';
+      document.getElementById('tagsContainer').innerHTML = '';
+    });
+  </script>
+</body>
+</html>

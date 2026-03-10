@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyShare — College Resource Hub</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ─── NAVBAR ─────────────────────────────────────────────────── -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">Study<span>Share</span></a>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link active">Home</a>
+        <a href="pages/browse.html" class="nav-link">Browse</a>
+        <a href="pages/upload.html" class="nav-link" id="uploadNavLink">Upload</a>
+      </div>
+      <div class="nav-auth" id="navAuth">
+        <a href="pages/login.html" class="btn btn-ghost">Log In</a>
+        <a href="pages/register.html" class="btn btn-primary">Sign Up</a>
+      </div>
+      <div class="nav-user hidden" id="navUser">
+        <span class="nav-username" id="navUserName">Hi, User</span>
+        <a href="pages/dashboard.html" class="btn btn-ghost">Dashboard</a>
+        <button class="btn btn-outline" id="logoutBtn">Logout</button>
+      </div>
+      <button class="nav-toggle" id="navToggle">&#9776;</button>
+    </div>
+  </nav>
+
+  <!-- ─── HERO ───────────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-bg">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="grid-overlay"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-badge">🎓 Built for students, by students</div>
+      <h1 class="hero-title">Share Knowledge.<br /><em>Ace Every Semester.</em></h1>
+      <p class="hero-sub">Upload notes, past papers, and textbooks. Browse thousands of resources shared by students from universities across the country.</p>
+      <div class="hero-actions">
+        <a href="pages/browse.html" class="btn btn-primary btn-lg">Browse Resources</a>
+        <a href="pages/upload.html" class="btn btn-outline btn-lg">Upload Yours</a>
+      </div>
+      <div class="hero-stats" id="heroStats">
+        <div class="stat"><span class="stat-num" id="statResources">—</span><span class="stat-label">Resources</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-num" id="statSubjects">—</span><span class="stat-label">Subjects</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-num" id="statDownloads">—</span><span class="stat-label">Downloads</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="card-float card-float-1">
+        <div class="card-float-icon">📄</div>
+        <div><strong>Data Structures Notes</strong><br /><small>CS301 • 142 downloads</small></div>
+      </div>
+      <div class="card-float card-float-2">
+        <div class="card-float-icon">📊</div>
+        <div><strong>Statistics Past Paper</strong><br /><small>MATH202 • 89 downloads</small></div>
+      </div>
+      <div class="card-float card-float-3">
+        <div class="card-float-icon">📚</div>
+        <div><strong>Organic Chemistry Book</strong><br /><small>CHEM101 • 210 downloads</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── CATEGORIES ─────────────────────────────────────────────── -->
+  <section class="section categories-section">
+    <div class="container">
+      <h2 class="section-title">Browse by Category</h2>
+      <div class="categories-grid">
+        <a href="pages/browse.html?category=Notes" class="category-card">
+          <div class="cat-icon">📝</div>
+          <h3>Notes</h3>
+          <p>Handwritten & typed lecture notes</p>
+        </a>
+        <a href="pages/browse.html?category=Past Papers" class="category-card">
+          <div class="cat-icon">📋</div>
+          <h3>Past Papers</h3>
+          <p>Previous exam questions & solutions</p>
+        </a>
+        <a href="pages/browse.html?category=Textbooks" class="category-card">
+          <div class="cat-icon">📚</div>
+          <h3>Textbooks</h3>
+          <p>Course books & reference material</p>
+        </a>
+        <a href="pages/browse.html?category=Assignments" class="category-card">
+          <div class="cat-icon">✏️</div>
+          <h3>Assignments</h3>
+          <p>Solved assignments & projects</p>
+        </a>
+        <a href="pages/browse.html?category=Presentations" class="category-card">
+          <div class="cat-icon">🖥️</div>
+          <h3>Presentations</h3>
+          <p>Slides & seminar materials</p>
+        </a>
+        <a href="pages/browse.html?category=Other" class="category-card">
+          <div class="cat-icon">📂</div>
+          <h3>Other</h3>
+          <p>Cheat sheets, summaries & more</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── RECENT UPLOADS ─────────────────────────────────────────── -->
+  <section class="section recent-section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Recent Uploads</h2>
+        <a href="pages/browse.html" class="btn btn-ghost">View all →</a>
+      </div>
+      <div class="resources-grid" id="recentGrid">
+        <div class="loading-spinner">Loading resources…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── HOW IT WORKS ───────────────────────────────────────────── -->
+  <section class="section how-section">
+    <div class="container">
+      <h2 class="section-title">How It Works</h2>
+      <div class="steps-grid">
+        <div class="step">
+          <div class="step-num">01</div>
+          <h3>Create an Account</h3>
+          <p>Sign up for free with your university email and start exploring or sharing.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <h3>Upload Resources</h3>
+          <p>Share your notes, past papers, or textbooks to help your fellow students.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <h3>Browse & Download</h3>
+          <p>Search by subject, semester, or keyword and download what you need instantly.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── CTA ────────────────────────────────────────────────────── -->
+  <section class="cta-section">
+    <div class="container">
+      <h2>Ready to level up your studies?</h2>
+      <p>Join thousands of students already sharing resources on StudyShare.</p>
+      <a href="pages/register.html" class="btn btn-primary btn-lg">Get Started Free</a>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ─────────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-brand">
+        <span class="nav-logo">Study<span>Share</span></span>
+        <p>The student knowledge platform.</p>
+      </div>
+      <div class="footer-links">
+        <a href="pages/browse.html">Browse</a>
+        <a href="pages/upload.html">Upload</a>
+        <a href="pages/login.html">Login</a>
+        <a href="pages/register.html">Register</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 StudyShare. Built for students.</p>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

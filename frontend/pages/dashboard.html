@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — StudyShare</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="../index.html" class="nav-logo">Study<span>Share</span></a>
+      <div class="nav-links" id="navLinks">
+        <a href="../index.html" class="nav-link">Home</a>
+        <a href="browse.html" class="nav-link">Browse</a>
+        <a href="upload.html" class="nav-link">Upload</a>
+      </div>
+      <div class="nav-auth hidden" id="navAuth">
+        <a href="login.html" class="btn btn-ghost">Log In</a>
+        <a href="register.html" class="btn btn-primary">Sign Up</a>
+      </div>
+      <div class="nav-user" id="navUser">
+        <span class="nav-username" id="navUserName"></span>
+        <a href="dashboard.html" class="btn btn-ghost">Dashboard</a>
+        <button class="btn btn-outline" id="logoutBtn">Logout</button>
+      </div>
+      <button class="nav-toggle" id="navToggle">&#9776;</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="dashboard-layout" id="dashboardContent">
+      <div class="loading-spinner"><div class="spinner"></div>Loading dashboard…</div>
+    </div>
+  </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!auth.requireAuth('/pages/login.html')) return;
+
+      try {
+        const [meData, uploadsData] = await Promise.all([
+          api.getMe(),
+          api.getUserUploads()
+        ]);
+
+        const user = meData.user;
+        const uploads = uploadsData.resources || [];
+        const totalDownloads = uploads.reduce((s, r) => s + r.downloads, 0);
+        const totalViews = uploads.reduce((s, r) => s + r.views, 0);
+
+        document.getElementById('dashboardContent').innerHTML = `
+          <div class="dashboard-header">
+            <h1>Welcome back, ${user.name.split(' ')[0]} 👋</h1>
+            <p>${user.university || 'Student'} ${user.course ? '· ' + user.course : ''}</p>
+          </div>
+
+          <div class="dashboard-stats">
+            <div class="dashboard-stat">
+              <div class="stat-num">${uploads.length}</div>
+              <div class="stat-label">Resources Uploaded</div>
+            </div>
+            <div class="dashboard-stat">
+              <div class="stat-num">${totalDownloads}</div>
+              <div class="stat-label">Total Downloads</div>
+            </div>
+            <div class="dashboard-stat">
+              <div class="stat-num">${totalViews}</div>
+              <div class="stat-label">Total Views</div>
+            </div>
+          </div>
+
+          <div class="uploads-table">
+            <div class="table-header">
+              <h3 style="font-size:1rem;">My Uploads</h3>
+              <a href="upload.html" class="btn btn-primary">+ Upload New</a>
+            </div>
+            ${uploads.length === 0
+              ? '<p style="padding:40px;text-align:center;color:var(--text-muted);">You haven\'t uploaded anything yet. <a href="upload.html" style="color:var(--teal)">Upload your first resource!</a></p>'
+              : `<div style="overflow-x:auto;">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Title</th>
+                        <th>Subject</th>
+                        <th>Category</th>
+                        <th>⬇️ Downloads</th>
+                        <th>👁️ Views</th>
+                        <th>Uploaded</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="uploadsTableBody">
+                      ${uploads.map(r => `
+                        <tr>
+                          <td><a href="resource.html?id=${r._id}" style="color:var(--teal);">${r.title}</a></td>
+                          <td>${r.subject}</td>
+                          <td>${getCategoryIcon(r.category)} ${r.category}</td>
+                          <td>${r.downloads}</td>
+                          <td>${r.views}</td>
+                          <td>${formatDate(r.createdAt)}</td>
+                          <td>
+                            <button class="btn btn-danger"
+                              style="padding:6px 12px; font-size:0.8rem;"
+                              onclick="deleteResource('${r._id}', this)">
+                              Delete
+                            </button>
+                          </td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>`
+            }
+          </div>
+        `;
+      } catch(e) {
+        document.getElementById('dashboardContent').innerHTML =
+          `<p class="loading-spinner">Could not load dashboard: ${e.message}</p>`;
+      }
+    });
+
+    window.deleteResource = async function(id, btn) {
+      if (!confirm('Delete this resource permanently?')) return;
+      btn.disabled = true;
+      btn.textContent = 'Deleting…';
+      try {
+        await api.deleteResource(id);
+        btn.closest('tr').remove();
+      } catch(e) {
+        alert('Delete failed: ' + e.message);
+        btn.disabled = false;
+        btn.textContent = 'Delete';
+      }
+    };
+  </script>
+</body>
+</html>

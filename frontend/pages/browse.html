@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Browse Resources — StudyShare</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="../index.html" class="nav-logo">Study<span>Share</span></a>
+      <div class="nav-links" id="navLinks">
+        <a href="../index.html" class="nav-link">Home</a>
+        <a href="browse.html" class="nav-link active">Browse</a>
+        <a href="upload.html" class="nav-link">Upload</a>
+      </div>
+      <div class="nav-auth" id="navAuth">
+        <a href="login.html" class="btn btn-ghost">Log In</a>
+        <a href="register.html" class="btn btn-primary">Sign Up</a>
+      </div>
+      <div class="nav-user hidden" id="navUser">
+        <span class="nav-username" id="navUserName"></span>
+        <a href="dashboard.html" class="btn btn-ghost">Dashboard</a>
+        <button class="btn btn-outline" id="logoutBtn">Logout</button>
+      </div>
+      <button class="nav-toggle" id="navToggle">&#9776;</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="browse-layout">
+
+      <!-- ─── FILTERS SIDEBAR ─────────────────────── -->
+      <aside class="filters-sidebar">
+        <div class="filter-group">
+          <p class="filter-title">Category</p>
+          <div id="categoryFilters">
+            <div class="filter-option active" data-category="">All Categories</div>
+            <div class="filter-option" data-category="Notes">📝 Notes</div>
+            <div class="filter-option" data-category="Past Papers">📋 Past Papers</div>
+            <div class="filter-option" data-category="Textbooks">📚 Textbooks</div>
+            <div class="filter-option" data-category="Assignments">✏️ Assignments</div>
+            <div class="filter-option" data-category="Presentations">🖥️ Presentations</div>
+            <div class="filter-option" data-category="Other">📂 Other</div>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <p class="filter-title">Semester</p>
+          <div id="semesterFilters">
+            <div class="filter-option active" data-sem="">All Semesters</div>
+            <div class="filter-option" data-sem="1st">1st Semester</div>
+            <div class="filter-option" data-sem="2nd">2nd Semester</div>
+            <div class="filter-option" data-sem="3rd">3rd Semester</div>
+            <div class="filter-option" data-sem="4th">4th Semester</div>
+            <div class="filter-option" data-sem="5th">5th Semester</div>
+            <div class="filter-option" data-sem="6th">6th Semester</div>
+            <div class="filter-option" data-sem="7th">7th Semester</div>
+            <div class="filter-option" data-sem="8th">8th Semester</div>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <p class="filter-title">Sort By</p>
+          <select class="form-control" id="sortSelect">
+            <option value="newest">Newest First</option>
+            <option value="popular">Most Downloaded</option>
+            <option value="mostviewed">Most Viewed</option>
+            <option value="oldest">Oldest First</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <p class="filter-title">Subject</p>
+          <select class="form-control" id="subjectSelect">
+            <option value="">All Subjects</option>
+          </select>
+        </div>
+
+        <button class="btn btn-outline" style="width:100%;justify-content:center;" id="clearFiltersBtn">
+          Clear Filters
+        </button>
+      </aside>
+
+      <!-- ─── MAIN CONTENT ──────────────────────── -->
+      <div>
+        <div class="browse-header">
+          <div class="browse-search">
+            <input type="text" id="searchInput" class="form-control" placeholder="Search by title, subject, tags…" />
+            <button class="btn btn-primary" id="searchBtn">Search</button>
+          </div>
+          <p class="results-count" id="resultsCount"></p>
+        </div>
+
+        <div class="resources-grid" id="resourcesGrid">
+          <div class="loading-spinner">
+            <div class="spinner"></div>Loading resources…
+          </div>
+        </div>
+
+        <div class="pagination" id="pagination"></div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script>
+    let currentPage = 1;
+    let filters = { category: '', semester: '', sort: 'newest', subject: '', search: '' };
+
+    // Read URL params on load
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('category')) filters.category = urlParams.get('category');
+    if (urlParams.get('search'))   filters.search   = urlParams.get('search');
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadSubjects();
+      syncUI();
+      await loadResources();
+    });
+
+    async function loadSubjects() {
+      try {
+        const data = await api.getSubjects();
+        const sel = document.getElementById('subjectSelect');
+        data.subjects.forEach(s => {
+          sel.innerHTML += `<option value="${s}">${s}</option>`;
+        });
+      } catch(e) {}
+    }
+
+    function syncUI() {
+      if (filters.category) {
+        document.querySelectorAll('[data-category]').forEach(el => {
+          el.classList.toggle('active', el.dataset.category === filters.category);
+        });
+      }
+      if (filters.search) document.getElementById('searchInput').value = filters.search;
+    }
+
+    async function loadResources() {
+      const grid = document.getElementById('resourcesGrid');
+      grid.innerHTML = '<div class="loading-spinner"><div class="spinner"></div>Loading…</div>';
+
+      try {
+        const params = { page: currentPage, limit: 12, sort: filters.sort };
+        if (filters.search)   params.search   = filters.search;
+        if (filters.category) params.category = filters.category;
+        if (filters.semester) params.semester = filters.semester;
+        if (filters.subject)  params.subject  = filters.subject;
+
+        const data = await api.getResources(params);
+        const resources = data.resources || [];
+
+        document.getElementById('resultsCount').textContent =
+          `${data.total} resource${data.total !== 1 ? 's' : ''} found`;
+
+        if (!resources.length) {
+          grid.innerHTML = '<p class="loading-spinner">No resources found. Try different filters.</p>';
+          document.getElementById('pagination').innerHTML = '';
+          return;
+        }
+
+        grid.innerHTML = resources.map(buildResourceCard).join('');
+        renderPagination(data.pages);
+      } catch(e) {
+        grid.innerHTML = `<p class="loading-spinner">${e.message}</p>`;
+      }
+    }
+
+    function renderPagination(totalPages) {
+      const pg = document.getElementById('pagination');
+      if (totalPages <= 1) { pg.innerHTML = ''; return; }
+      let html = '';
+      if (currentPage > 1) html += `<button class="page-btn" onclick="goPage(${currentPage-1})">← Prev</button>`;
+      for (let i = 1; i <= totalPages; i++) {
+        html += `<button class="page-btn ${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</button>`;
+      }
+      if (currentPage < totalPages) html += `<button class="page-btn" onclick="goPage(${currentPage+1})">Next →</button>`;
+      pg.innerHTML = html;
+    }
+
+    function goPage(p) {
+      currentPage = p;
+      loadResources();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Category filters
+    document.getElementById('categoryFilters').addEventListener('click', e => {
+      const opt = e.target.closest('[data-category]');
+      if (!opt) return;
+      document.querySelectorAll('[data-category]').forEach(el => el.classList.remove('active'));
+      opt.classList.add('active');
+      filters.category = opt.dataset.category;
+      currentPage = 1;
+      loadResources();
+    });
+
+    // Semester filters
+    document.getElementById('semesterFilters').addEventListener('click', e => {
+      const opt = e.target.closest('[data-sem]');
+      if (!opt) return;
+      document.querySelectorAll('[data-sem]').forEach(el => el.classList.remove('active'));
+      opt.classList.add('active');
+      filters.semester = opt.dataset.sem;
+      currentPage = 1;
+      loadResources();
+    });
+
+    // Sort
+    document.getElementById('sortSelect').addEventListener('change', e => {
+      filters.sort = e.target.value;
+      currentPage = 1;
+      loadResources();
+    });
+
+    // Subject
+    document.getElementById('subjectSelect').addEventListener('change', e => {
+      filters.subject = e.target.value;
+      currentPage = 1;
+      loadResources();
+    });
+
+    // Search
+    document.getElementById('searchBtn').addEventListener('click', () => {
+      filters.search = document.getElementById('searchInput').value.trim();
+      currentPage = 1;
+      loadResources();
+    });
+    document.getElementById('searchInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('searchBtn').click();
+    });
+
+    // Clear
+    document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+      filters = { category: '', semester: '', sort: 'newest', subject: '', search: '' };
+      document.getElementById('searchInput').value = '';
+      document.getElementById('sortSelect').value = 'newest';
+      document.getElementById('subjectSelect').value = '';
+      document.querySelectorAll('[data-category]').forEach((el, i) => el.classList.toggle('active', i===0));
+      document.querySelectorAll('[data-sem]').forEach((el, i) => el.classList.toggle('active', i===0));
+      currentPage = 1;
+      loadResources();
+    });
+  </script>
+</body>
+</html>
